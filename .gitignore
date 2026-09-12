@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+
+# Production & Build outputs
+dist/
+dist-ssr/
+*.tsbuildinfo
+
+# Environment variables & API credentials (NEVER commit secrets!)
+.env
+.env.*
+!.env.example
+*.local
+
+# Firebase
+.firebase/
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# IDE & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
