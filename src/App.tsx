@@ -6,6 +6,7 @@ import { SignupPage } from './pages/SignupPage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { HabitsPage } from './pages/HabitsPage';
+import { ExpensesPage } from './pages/ExpensesPage';
 import { ProgressPage } from './pages/ProgressPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { DailyTrackPage } from './pages/DailyTrackPage';
@@ -27,8 +28,9 @@ export function App() {
         }
       >
         <Route index element={<DashboardPage />} />
-        <Route path="/habits" element={<HabitsPage />} />
         <Route path="/daily-track" element={<DailyTrackPage />} />
+        <Route path="/expenses" element={<ExpensesPage />} />
+        <Route path="/habits" element={<HabitsPage />} />
         <Route path="/progress" element={<ProgressPage />} />
         <Route path="/profile" element={<ProfilePage />} />
       </Route>

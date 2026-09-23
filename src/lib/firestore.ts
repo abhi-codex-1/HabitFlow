@@ -303,3 +303,323 @@ export async function saveDailyTrack(
     });
   }
 }
+
+// ─── Expense Tracker Firestore Operations ───────────────────────────────────
+
+import type { MonthlyBudget, ExpenseTransaction, SavingTransaction, ExpenseCategory } from '../types/expense';
+import {
+  getMockExpenseBudgets,
+  saveMockExpenseBudgets,
+  getMockExpenses,
+  saveMockExpenses,
+  getMockSavings,
+  saveMockSavings,
+} from './mockStore';
+import { DEFAULT_NOVEMBER_BUDGET, EXPENSE_START_MONTH_KEY } from './money';
+
+// ── Budget ──
+
+function expenseBudgetsCollection(userId: string) {
+  return collection(db as any, 'users', userId, 'expenseBudgets');
+}
+
+export function subscribeToMonthlyBudget(
+  userId: string,
+  monthKey: string,
+  callback: (budget: MonthlyBudget | null) => void,
+  onError: (error: Error) => void
+): Unsubscribe {
+  if (!isFirebaseConfigured || !db) {
+    const handler = () => {
+      const all = getMockExpenseBudgets();
+      callback(all.find((b) => b.monthKey === monthKey) || null);
+    };
+    handler();
+    window.addEventListener('habitflow_expense_budgets_changed', handler);
+    return () => window.removeEventListener('habitflow_expense_budgets_changed', handler);
+  }
+
+  const q = query(expenseBudgetsCollection(userId), where('monthKey', '==', monthKey));
+  return onSnapshot(
+    q,
+    (snapshot) => {
+      if (snapshot.empty) {
+        callback(null);
+      } else {
+        callback({ id: snapshot.docs[0].id, ...snapshot.docs[0].data() } as any as MonthlyBudget);
+      }
+    },
+    onError
+  );
+}
+
+export async function createMonthlyBudget(
+  userId: string,
+  monthKey: string,
+  income: number,
+  categories: ExpenseCategory[],
+  savingsTarget: number
+): Promise<void> {
+  const budgetData = {
+    monthKey,
+    income,
+    categories,
+    savingsTarget,
+  };
+
+  if (!isFirebaseConfigured || !db) {
+    const all = getMockExpenseBudgets();
+    if (all.some((b) => b.monthKey === monthKey)) return; // already exists
+    const newBudget: MonthlyBudget = {
+      ...budgetData,
+      createdAt: Timestamp.now(),
+      updatedAt: Timestamp.now(),
+    } as MonthlyBudget;
+    saveMockExpenseBudgets([...all, newBudget]);
+    return;
+  }
+
+  // Check if already exists
+  const q = query(expenseBudgetsCollection(userId), where('monthKey', '==', monthKey));
+  const snap = await getDocs(q);
+  if (!snap.empty) return;
+
+  await addDoc(expenseBudgetsCollection(userId), {
+    ...budgetData,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  });
+}
+
+export async function updateMonthlyBudget(
+  userId: string,
+  monthKey: string,
+  data: { income?: number; categories?: ExpenseCategory[]; savingsTarget?: number }
+): Promise<void> {
+  if (!isFirebaseConfigured || !db) {
+    const all = getMockExpenseBudgets();
+    const idx = all.findIndex((b) => b.monthKey === monthKey);
+    if (idx >= 0) {
+      all[idx] = { ...all[idx], ...data, updatedAt: Timestamp.now() };
+      saveMockExpenseBudgets(all);
+    }
+    return;
+  }
+
+  const q = query(expenseBudgetsCollection(userId), where('monthKey', '==', monthKey));
+  const snap = await getDocs(q);
+  if (!snap.empty) {
+    await updateDoc(snap.docs[0].ref, { ...data, updatedAt: serverTimestamp() });
+  }
+}
+
+/**
+ * Get or create a monthly budget for the given month.
+ * For November 2026 (the first month), uses the default budget.
+ * For subsequent months, copies the previous month's budget config.
+ */
+export async function getOrCreateMonthlyBudget(
+  userId: string,
+  monthKey: string,
+  prevBudget?: MonthlyBudget | null
+): Promise<void> {
+  if (monthKey === EXPENSE_START_MONTH_KEY) {
+    await createMonthlyBudget(
+      userId,
+      monthKey,
+      DEFAULT_NOVEMBER_BUDGET.income,
+      [...DEFAULT_NOVEMBER_BUDGET.categories],
+      DEFAULT_NOVEMBER_BUDGET.savingsTarget
+    );
+  } else if (prevBudget) {
+    await createMonthlyBudget(
+      userId,
+      monthKey,
+      prevBudget.income,
+      prevBudget.categories.map((c) => ({ ...c })),
+      prevBudget.savingsTarget
+    );
+  } else {
+    // Fallback: use November defaults
+    await createMonthlyBudget(
+      userId,
+      monthKey,
+      DEFAULT_NOVEMBER_BUDGET.income,
+      [...DEFAULT_NOVEMBER_BUDGET.categories],
+      DEFAULT_NOVEMBER_BUDGET.savingsTarget
+    );
+  }
+}
+
+// ── Expenses ──
+
+function expensesCollection(userId: string) {
+  return collection(db as any, 'users', userId, 'expenses');
+}
+
+export function subscribeToExpenses(
+  userId: string,
+  monthKey: string,
+  callback: (expenses: ExpenseTransaction[]) => void,
+  onError: (error: Error) => void
+): Unsubscribe {
+  if (!isFirebaseConfigured || !db) {
+    const handler = () => {
+      const all = getMockExpenses();
+      callback(all.filter((e) => e.monthKey === monthKey));
+    };
+    handler();
+    window.addEventListener('habitflow_expenses_changed', handler);
+    return () => window.removeEventListener('habitflow_expenses_changed', handler);
+  }
+
+  const q = query(expensesCollection(userId), where('monthKey', '==', monthKey));
+  return onSnapshot(
+    q,
+    (snapshot) => {
+      const expenses: ExpenseTransaction[] = snapshot.docs.map((d) => ({
+        id: d.id,
+        ...d.data(),
+      })) as ExpenseTransaction[];
+      callback(expenses);
+    },
+    onError
+  );
+}
+
+export async function addExpense(
+  userId: string,
+  data: Omit<ExpenseTransaction, 'id' | 'createdAt'>
+): Promise<string> {
+  if (!isFirebaseConfigured || !db) {
+    const all = getMockExpenses();
+    const newId = `expense-${Date.now()}`;
+    const newExpense: ExpenseTransaction = {
+      ...data,
+      id: newId,
+      createdAt: Timestamp.now(),
+    };
+    saveMockExpenses([...all, newExpense]);
+    return newId;
+  }
+
+  const docRef = await addDoc(expensesCollection(userId), {
+    ...data,
+    createdAt: serverTimestamp(),
+  });
+  return docRef.id;
+}
+
+export async function updateExpense(
+  userId: string,
+  expenseId: string,
+  data: Partial<Omit<ExpenseTransaction, 'id' | 'createdAt'>>
+): Promise<void> {
+  if (!isFirebaseConfigured || !db) {
+    const all = getMockExpenses();
+    const updated = all.map((e) => (e.id === expenseId ? { ...e, ...data } : e));
+    saveMockExpenses(updated);
+    return;
+  }
+
+  const docRef = doc(db, 'users', userId, 'expenses', expenseId);
+  await updateDoc(docRef, data);
+}
+
+export async function deleteExpense(userId: string, expenseId: string): Promise<void> {
+  if (!isFirebaseConfigured || !db) {
+    const all = getMockExpenses();
+    saveMockExpenses(all.filter((e) => e.id !== expenseId));
+    return;
+  }
+
+  const docRef = doc(db, 'users', userId, 'expenses', expenseId);
+  await deleteDoc(docRef);
+}
+
+// ── Savings ──
+
+function savingsCollection(userId: string) {
+  return collection(db as any, 'users', userId, 'savings');
+}
+
+export function subscribeToSavings(
+  userId: string,
+  monthKey: string,
+  callback: (savings: SavingTransaction[]) => void,
+  onError: (error: Error) => void
+): Unsubscribe {
+  if (!isFirebaseConfigured || !db) {
+    const handler = () => {
+      const all = getMockSavings();
+      callback(all.filter((s) => s.monthKey === monthKey));
+    };
+    handler();
+    window.addEventListener('habitflow_savings_changed', handler);
+    return () => window.removeEventListener('habitflow_savings_changed', handler);
+  }
+
+  const q = query(savingsCollection(userId), where('monthKey', '==', monthKey));
+  return onSnapshot(
+    q,
+    (snapshot) => {
+      const savings: SavingTransaction[] = snapshot.docs.map((d) => ({
+        id: d.id,
+        ...d.data(),
+      })) as SavingTransaction[];
+      callback(savings);
+    },
+    onError
+  );
+}
+
+export async function addSaving(
+  userId: string,
+  data: Omit<SavingTransaction, 'id' | 'createdAt'>
+): Promise<string> {
+  if (!isFirebaseConfigured || !db) {
+    const all = getMockSavings();
+    const newId = `saving-${Date.now()}`;
+    const newSaving: SavingTransaction = {
+      ...data,
+      id: newId,
+      createdAt: Timestamp.now(),
+    };
+    saveMockSavings([...all, newSaving]);
+    return newId;
+  }
+
+  const docRef = await addDoc(savingsCollection(userId), {
+    ...data,
+    createdAt: serverTimestamp(),
+  });
+  return docRef.id;
+}
+
+export async function updateSaving(
+  userId: string,
+  savingId: string,
+  data: Partial<Omit<SavingTransaction, 'id' | 'createdAt'>>
+): Promise<void> {
+  if (!isFirebaseConfigured || !db) {
+    const all = getMockSavings();
+    const updated = all.map((s) => (s.id === savingId ? { ...s, ...data } : s));
+    saveMockSavings(updated);
+    return;
+  }
+
+  const docRef = doc(db, 'users', userId, 'savings', savingId);
+  await updateDoc(docRef, data);
+}
+
+export async function deleteSaving(userId: string, savingId: string): Promise<void> {
+  if (!isFirebaseConfigured || !db) {
+    const all = getMockSavings();
+    saveMockSavings(all.filter((s) => s.id !== savingId));
+    return;
+  }
+
+  const docRef = doc(db, 'users', userId, 'savings', savingId);
+  await deleteDoc(docRef);
+}
+

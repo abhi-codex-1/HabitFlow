@@ -224,3 +224,62 @@ export function saveMockDailyTracks(tracks: DailyTrack[]) {
   localStorage.setItem(STORAGE_KEY_DAILY_TRACKS, JSON.stringify(tracks));
   window.dispatchEvent(new CustomEvent('habitflow_daily_tracks_changed'));
 }
+
+// ─── Expense Tracker Mock Storage ───────────────────────────────────────────
+
+import type { MonthlyBudget, ExpenseTransaction, SavingTransaction } from '../types/expense';
+
+const STORAGE_KEY_EXPENSE_BUDGETS = 'habitflow_demo_expense_budgets';
+const STORAGE_KEY_EXPENSES = 'habitflow_demo_expenses';
+const STORAGE_KEY_SAVINGS = 'habitflow_demo_savings';
+
+export function getMockExpenseBudgets(): MonthlyBudget[] {
+  const saved = localStorage.getItem(STORAGE_KEY_EXPENSE_BUDGETS);
+  if (saved) {
+    try {
+      return JSON.parse(saved);
+    } catch {
+      // ignore
+    }
+  }
+  return [];
+}
+
+export function saveMockExpenseBudgets(budgets: MonthlyBudget[]) {
+  localStorage.setItem(STORAGE_KEY_EXPENSE_BUDGETS, JSON.stringify(budgets));
+  window.dispatchEvent(new CustomEvent('habitflow_expense_budgets_changed'));
+}
+
+export function getMockExpenses(): ExpenseTransaction[] {
+  const saved = localStorage.getItem(STORAGE_KEY_EXPENSES);
+  if (saved) {
+    try {
+      return JSON.parse(saved);
+    } catch {
+      // ignore
+    }
+  }
+  return [];
+}
+
+export function saveMockExpenses(expenses: ExpenseTransaction[]) {
+  localStorage.setItem(STORAGE_KEY_EXPENSES, JSON.stringify(expenses));
+  window.dispatchEvent(new CustomEvent('habitflow_expenses_changed'));
+}
+
+export function getMockSavings(): SavingTransaction[] {
+  const saved = localStorage.getItem(STORAGE_KEY_SAVINGS);
+  if (saved) {
+    try {
+      return JSON.parse(saved);
+    } catch {
+      // ignore
+    }
+  }
+  return [];
+}
+
+export function saveMockSavings(savings: SavingTransaction[]) {
+  localStorage.setItem(STORAGE_KEY_SAVINGS, JSON.stringify(savings));
+  window.dispatchEvent(new CustomEvent('habitflow_savings_changed'));
+}
