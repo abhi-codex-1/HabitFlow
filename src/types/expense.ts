@@ -1,6 +1,6 @@
 import { Timestamp } from 'firebase/firestore';
 
-/** Format: "YYYY-MM" e.g. "2026-11" */
+/** Format: "YYYY-MM" e.g. "2026-10" */
 export type MonthKey = string;
 
 export interface ExpenseCategory {

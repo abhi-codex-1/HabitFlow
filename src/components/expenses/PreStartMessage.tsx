@@ -14,7 +14,7 @@ export function PreStartMessage() {
         You cannot record transactions or initialize budgets before this date.
       </p>
       <p className="text-amber-600/80 dark:text-amber-400/80 text-xs">
-        Navigate to November 2026 using the month selector above to view the default budget.
+        Navigate to October 2026 using the month selector above to view the default budget.
       </p>
     </div>
   );

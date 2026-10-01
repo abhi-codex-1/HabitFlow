@@ -180,7 +180,7 @@ export function useExpenses() {
     async (data: { amount: number; categoryId: string; date: string; description: string; note: string }) => {
       if (!user) return;
       if (isBeforeExpenseStart(data.date)) {
-        throw new Error('Cannot add expenses before November 1, 2026.');
+        throw new Error('Cannot add expenses before October 1, 2026.');
       }
       const monthKey = getMonthKey(new Date(data.date + 'T00:00:00'));
       await addExpenseToFirestore(user.uid, { ...data, monthKey });
@@ -192,7 +192,7 @@ export function useExpenses() {
     async (expenseId: string, data: Partial<Omit<ExpenseTransaction, 'id' | 'createdAt'>>) => {
       if (!user) return;
       if (data.date && isBeforeExpenseStart(data.date)) {
-        throw new Error('Cannot set expense date before November 1, 2026.');
+        throw new Error('Cannot set expense date before October 1, 2026.');
       }
       await updateExpenseInFirestore(user.uid, expenseId, data);
     },
@@ -211,7 +211,7 @@ export function useExpenses() {
     async (data: { amount: number; date: string; note: string }) => {
       if (!user) return;
       if (isBeforeExpenseStart(data.date)) {
-        throw new Error('Cannot add savings before November 1, 2026.');
+        throw new Error('Cannot add savings before October 1, 2026.');
       }
       const monthKey = getMonthKey(new Date(data.date + 'T00:00:00'));
       await addSavingToFirestore(user.uid, { ...data, monthKey });
@@ -223,7 +223,7 @@ export function useExpenses() {
     async (savingId: string, data: Partial<Omit<SavingTransaction, 'id' | 'createdAt'>>) => {
       if (!user) return;
       if (data.date && isBeforeExpenseStart(data.date)) {
-        throw new Error('Cannot set saving date before November 1, 2026.');
+        throw new Error('Cannot set saving date before October 1, 2026.');
       }
       await updateSavingInFirestore(user.uid, savingId, data);
     },

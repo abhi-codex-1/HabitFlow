@@ -315,7 +315,7 @@ import {
   getMockSavings,
   saveMockSavings,
 } from './mockStore';
-import { DEFAULT_NOVEMBER_BUDGET, EXPENSE_START_MONTH_KEY } from './money';
+import { DEFAULT_OCTOBER_BUDGET, EXPENSE_START_MONTH_KEY } from './money';
 
 // ── Budget ──
 
@@ -415,7 +415,7 @@ export async function updateMonthlyBudget(
 
 /**
  * Get or create a monthly budget for the given month.
- * For November 2026 (the first month), uses the default budget.
+ * For October 2026 (the first month), uses the default budget.
  * For subsequent months, copies the previous month's budget config.
  */
 export async function getOrCreateMonthlyBudget(
@@ -427,9 +427,9 @@ export async function getOrCreateMonthlyBudget(
     await createMonthlyBudget(
       userId,
       monthKey,
-      DEFAULT_NOVEMBER_BUDGET.income,
-      [...DEFAULT_NOVEMBER_BUDGET.categories],
-      DEFAULT_NOVEMBER_BUDGET.savingsTarget
+      DEFAULT_OCTOBER_BUDGET.income,
+      [...DEFAULT_OCTOBER_BUDGET.categories],
+      DEFAULT_OCTOBER_BUDGET.savingsTarget
     );
   } else if (prevBudget) {
     await createMonthlyBudget(
@@ -440,13 +440,13 @@ export async function getOrCreateMonthlyBudget(
       prevBudget.savingsTarget
     );
   } else {
-    // Fallback: use November defaults
+    // Fallback: use October defaults
     await createMonthlyBudget(
       userId,
       monthKey,
-      DEFAULT_NOVEMBER_BUDGET.income,
-      [...DEFAULT_NOVEMBER_BUDGET.categories],
-      DEFAULT_NOVEMBER_BUDGET.savingsTarget
+      DEFAULT_OCTOBER_BUDGET.income,
+      [...DEFAULT_OCTOBER_BUDGET.categories],
+      DEFAULT_OCTOBER_BUDGET.savingsTarget
     );
   }
 }

@@ -51,7 +51,7 @@ export function AddExpenseModal({ isOpen, onClose, onSave, categories, selectedM
     if (!date) {
       newErrors.date = 'Date is required.';
     } else if (date < EXPENSE_START_DATE) {
-      newErrors.date = 'Cannot add expenses before November 1, 2026.';
+      newErrors.date = 'Cannot add expenses before October 1, 2026.';
     } else if (date > today) {
       newErrors.date = 'Cannot add future expenses.';
     }

@@ -1,8 +1,8 @@
 import type { ExpenseCategory } from '../types/expense';
 
 /** The first month expense tracking is active */
-export const EXPENSE_START_DATE = '2026-11-01';
-export const EXPENSE_START_MONTH_KEY = '2026-11';
+export const EXPENSE_START_DATE = '2026-10-01';
+export const EXPENSE_START_MONTH_KEY = '2026-10';
 
 /**
  * Format an integer rupee amount with Indian numbering and ₹ symbol.
@@ -50,7 +50,7 @@ export function monthKeyToDate(monthKey: string): Date {
   return new Date(year, month - 1, 1);
 }
 
-/** Format a month key for display: "2026-11" → "November 2026" */
+/** Format a month key for display: "2026-10" → "October 2026" */
 export function formatMonthKey(monthKey: string): string {
   const date = monthKeyToDate(monthKey);
   return date.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
@@ -80,21 +80,21 @@ export function getNextMonthKey(monthKey: string): string {
   return getMonthKey(date);
 }
 
-/** Format a date string for display: "2026-11-23" → "23 Nov" */
+/** Format a date string for display: "2026-10-23" → "23 Oct" */
 export function formatShortDate(dateStr: string): string {
   const [y, m, d] = dateStr.split('-').map(Number);
   const date = new Date(y, m - 1, d);
   return date.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
 }
 
-/** Format a date string for display: "2026-11-23" → "23 November 2026" */
+/** Format a date string for display: "2026-10-23" → "23 October 2026" */
 export function formatFullExpenseDate(dateStr: string): string {
   const [y, m, d] = dateStr.split('-').map(Number);
   const date = new Date(y, m - 1, d);
   return date.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
-// ─── Default November 2026 Budget ───────────────────────────────────────────
+// ─── Default October 2026 Budget ───────────────────────────────────────────
 
 const DEFAULT_CATEGORIES: ExpenseCategory[] = [
   { id: 'hostel',         name: 'Hostel Fee',      emoji: '🏠', budgetAmount: 14750, active: true },
@@ -117,7 +117,7 @@ if (categoryTotal !== DEFAULT_INCOME) {
   );
 }
 
-export const DEFAULT_NOVEMBER_BUDGET = {
+export const DEFAULT_OCTOBER_BUDGET = {
   income: DEFAULT_INCOME,
   categories: DEFAULT_CATEGORIES,
   savingsTarget: DEFAULT_SAVINGS_TARGET,

@@ -36,7 +36,7 @@ export function AddSavingModal({ isOpen, onClose, onSave, editData }: AddSavingM
     if (!date) {
       newErrors.date = 'Date is required.';
     } else if (date < EXPENSE_START_DATE) {
-      newErrors.date = 'Cannot add savings before November 1, 2026.';
+      newErrors.date = 'Cannot add savings before October 1, 2026.';
     } else if (date > today) {
       newErrors.date = 'Cannot add future savings.';
     }
